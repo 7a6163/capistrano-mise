@@ -26,7 +26,7 @@ jobs:
       # Runs `bundle exec rake release`: builds into pkg/, then pushes to
       # rubygems.org over OIDC. The tag already exists at this point, so
       # bundler's tag step is a no-op.
-      - uses: rubygems/release-gem@7f9650160c1a4e7989fdc9855807bdbd421d8b6b # v1.4.1
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
 
       # Optional target. RubyGems has already published by this point and that
       # cannot be undone, so a failure here must not fail the release.
