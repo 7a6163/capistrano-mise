@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `mise:check` passed when `:mise_path` was blank or named a directory. Both now stop
+  the deploy.
+- A rollback did not run `mise:install`. If the older release's Ruby was no longer on the
+  host, its commands ran under whatever Ruby was on `PATH`, with only a warning. It now
+  installs what that release declares.
+
+### Documentation
+- The README installs the published gem rather than the `main` branch, and says that
+  custom tasks need `within release_path` to get the release's versions.
+
+### Internal
+- A release is published only once CI has passed on the tag.
+- CI runs with a read-only token, and the release job no longer installs the test gems
+  or restores a cached bundle, so a compromised development dependency cannot use
+  either one to push or publish.
+
 ## [0.1.1] - 2026-09-26
 
 ### Fixed

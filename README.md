@@ -5,7 +5,7 @@ their tool versions from the mise config that shipped with the revision being de
 
 ```ruby
 # Gemfile
-gem "capistrano-mise", github: "7a6163/capistrano-mise", require: false
+gem "capistrano-mise", require: false
 ```
 
 ```ruby
@@ -29,10 +29,10 @@ same way `capistrano-rbenv` does not install rbenv.
   another plugin added, so `capistrano-bundler`'s `bundle exec` still applies.
 - Adds `mise:check` after `deploy:check`, which fails the deploy if mise is not executable
   where it is expected.
-- Adds `mise:install` after `deploy:updating`, which runs `mise install` in the new release
-  so the versions that revision declares are present before anything tries to use them.
-  This installs the *tools* mise manages, not mise itself — same as the CLI command it
-  is named after.
+- Adds `mise:install` after `deploy:updating`, and after `deploy:reverting` in a rollback. It
+  runs `mise install` in the release, so the versions that revision declares are present
+  before anything tries to use them. This installs the *tools* mise manages, not mise
+  itself — same as the CLI command it is named after.
 - Sets `MISE_EXEC_AUTO_INSTALL=0`. Mise installs missing tools on demand by default, which
   would bury a multi-minute Ruby build inside whichever command happened to run first;
   `mise:install` owns installation instead, as a step you can see.
@@ -92,6 +92,20 @@ when it sees this. Either add a `mise.toml` / `.tool-versions`, or opt in on the
 mise settings add idiomatic_version_file_enable_tools ruby
 ```
 
+## Gotcha: run your own tasks inside the release
+
+Mise picks versions from the directory a command runs in. A custom task that runs a mapped
+command has to wrap it in `within release_path`. Without that, mise never sees the release's
+config, and the command quietly runs whatever is on the host's `PATH`:
+
+```ruby
+on roles(:app) do
+  within release_path do
+    execute :rake, "reports:build"
+  end
+end
+```
+
 ## Migrating from capistrano-rbenv or capistrano-rvm
 
 Swap the `require`, then move the version declaration out of your deploy config and into the
@@ -112,9 +126,9 @@ Bump `lib/capistrano/mise/version.rb`, commit, then tag:
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-That fires `.github/workflows/release.yml`, which publishes to RubyGems (over OIDC — there
-is no API key stored anywhere), to GitHub Packages, and as a GitHub Release with the `.gem`
-attached.
+That fires `.github/workflows/release.yml`, which runs CI and, only if it passes, publishes to
+RubyGems (over OIDC — there is no API key stored anywhere), to GitHub Packages, and as a
+GitHub Release with the `.gem` attached.
 
 ## License
 

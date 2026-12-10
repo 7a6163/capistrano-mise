@@ -125,6 +125,15 @@ RSpec.describe "mise tasks" do
       expect { invoke("mise:check") }.to raise_error(SystemExit)
     end
 
+    # set :mise_path, ENV["MISE_PATH"] with the variable unset, say.
+    [nil, "", " "].each do |blank|
+      it "aborts the deploy when :mise_path is #{blank.inspect}" do
+        set :mise_path, blank
+
+        expect { invoke("mise:check") }.to raise_error(SystemExit)
+      end
+    end
+
     it "lets the deploy continue when mise is executable" do
       invoke("mise:check")
 
@@ -146,6 +155,16 @@ RSpec.describe "mise tasks" do
 
     it "runs mise install inside the release" do
       install
+
+      expect(commands).to include(a_string_including("cd #{release} &&").and(a_string_including("mise install")))
+    end
+
+    it "also runs on a rollback, which skips deploy:updating" do
+      # Capistrano's own task, which would look for an older release on the host.
+      allow(Rake::Task["deploy:revert_release"]).to receive(:invoke)
+
+      invoke("mise:map_bins")
+      invoke("deploy:reverting")
 
       expect(commands).to include(a_string_including("cd #{release} &&").and(a_string_including("mise install")))
     end

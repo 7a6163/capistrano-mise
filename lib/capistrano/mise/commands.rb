@@ -34,7 +34,7 @@ module Capistrano
       end
 
       def executable(path)
-        "[ -x #{path} ]"
+        "[ -f #{path} -a -x #{path} ]"
       end
 
       def any_exist(paths)
