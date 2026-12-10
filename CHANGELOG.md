@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-10
+
 ### Fixed
 - `mise:check` passed when `:mise_path` was blank or named a directory. Both now stop
   the deploy.
@@ -85,6 +87,7 @@ First release.
   backend, and the Capistrano DSL is reachable there only because
   `capistrano/setup` includes it into `Object`.
 
-[Unreleased]: https://github.com/7a6163/capistrano-mise/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/7a6163/capistrano-mise/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/7a6163/capistrano-mise/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/7a6163/capistrano-mise/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/7a6163/capistrano-mise/releases/tag/v0.1.0
