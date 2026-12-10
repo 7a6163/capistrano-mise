@@ -13,7 +13,8 @@ namespace :mise do
     path = fetch(:mise_path)
 
     on release_roles(fetch(:mise_roles)) do |host|
-      next if test commands.executable(path)
+      # A blank path would leave the probe with no operand, which is always true.
+      next if !path.to_s.strip.empty? && test(commands.executable(path))
 
       error commands.missing_binary(path, host)
       exit 1
@@ -71,6 +72,10 @@ after "deploy:check", "mise:check"
 # The release is already populated by then, because git:create_release runs off
 # deploy:new_release_path, a prerequisite of deploy:updating.
 after "deploy:updating", "mise:install"
+
+# A rollback never reaches deploy:updating. Without this, a version no longer on
+# the host earns only a warning, and mise exec runs whatever is on PATH instead.
+after "deploy:reverting", "mise:install"
 
 namespace :load do
   task :defaults do

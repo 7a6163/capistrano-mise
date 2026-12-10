@@ -10,8 +10,10 @@ RSpec.describe Capistrano::Mise::Commands do
   end
 
   describe ".executable" do
-    it "asks whether the path is executable" do
-      expect(described_class.executable("/usr/bin/mise")).to eq("[ -x /usr/bin/mise ]")
+    # -x alone is also true of a directory.
+    it "asks whether the path is an executable file" do
+      expect(described_class.executable("/usr/bin/mise"))
+        .to eq("[ -f /usr/bin/mise -a -x /usr/bin/mise ]")
     end
   end
 
